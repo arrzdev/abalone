@@ -26,10 +26,10 @@
   "dependencies": {
     "@repo/env-validation": "workspace:*",
     "@repo/shared": "workspace:*",
-    "cron-parser": "5.10.6"
+    "cron-parser": "5.10.7"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "typescript": "7.0.2",
     "vitest": "5.1.0"
   }
