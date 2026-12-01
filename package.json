@@ -49,7 +49,7 @@
     "typescript": "7.0.2"
   },
   "optionalDependencies": {
-    "@biomejs/cli-linux-x64": "2.6.7",
+    "@biomejs/cli-linux-x64": "2.6.9",
     "@rollup/rollup-linux-x64-gnu": "^4.68.3",
     "@tailwindcss/oxide-linux-x64-gnu": "^4.3.5",
     "lightningcss-linux-x64-gnu": "^1.33.0"
