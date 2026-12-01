@@ -39,18 +39,18 @@
     "check:wrangler-envs": "node --test .github/scripts/checks/wrangler-envs.test.mjs && node .github/scripts/checks/wrangler-envs.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.7",
     "@playwright/test": "1.65.1",
     "@tanstack/intent": "0.5.6",
     "husky": "9.1.7",
     "tsx": "4.23.15",
-    "turbo": "2.11.11",
+    "turbo": "2.11.13",
     "typescript": "7.0.2"
   },
   "optionalDependencies": {
     "@biomejs/cli-linux-x64": "2.6.7",
-    "@rollup/rollup-linux-x64-gnu": "^4.68.3",
+    "@rollup/rollup-linux-x64-gnu": "^4.68.9",
     "@tailwindcss/oxide-linux-x64-gnu": "^4.3.5",
     "lightningcss-linux-x64-gnu": "^1.33.0"
   },
