@@ -29,10 +29,9 @@
 // Usage: node .github/scripts/checks/wrangler-envs.mjs   (or pnpm check:wrangler-envs)
 // Tests: node --test .github/scripts/checks/wrangler-envs.test.mjs
 
-import { readFileSync } from "node:fs"
+import { readFileSync, realpathSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join, resolve } from "node:path"
-import { pathToFileURL } from "node:url"
 
 // Binding kinds, each with the field that names the binding in the Worker.
 // `durable_objects` and `queues` nest their lists one level down.
@@ -277,4 +276,19 @@ function main() {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) main()
+// Run as a script, not imported by the tests. Both sides through realpath: a
+// checkout reached through a symlink (or a Windows path in another case) would
+// otherwise never match, and the check would pass without checking anything.
+function isEntrypoint() {
+  if (!process.argv[1]) return false
+  try {
+    return (
+      realpathSync.native(process.argv[1]) ===
+      realpathSync.native(import.meta.filename)
+    )
+  } catch {
+    return false
+  }
+}
+
+if (isEntrypoint()) main()
