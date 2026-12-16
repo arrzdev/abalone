@@ -23,7 +23,7 @@
   "scripts": {
     "prepare": "husky",
     "dev": "turbo run dev --ui=tui",
-    "dev:clean": "rm -rf node_modules && pnpm install && turbo run dev --ui=tui",
+    "dev:clean": "node -e \"require('node:fs').rmSync('node_modules', { recursive: true, force: true })\" && pnpm install && pnpm run dev",
     "start": "turbo run start --ui=tui",
     "logs": "tsx packages/dev/src/log-sink.ts",
     "social:images": "tsx apps/game/scripts/social/capture.ts",
