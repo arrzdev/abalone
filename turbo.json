@@ -25,6 +25,7 @@
     "@repo/backend#build": {
       "dependsOn": ["^build"],
       "outputs": [],
+      "env": ["CLOUDFLARE_ENV"],
       "inputs": ["$TURBO_DEFAULT$", "env/.env", "env/schema.ts"]
     },
     "dev": {

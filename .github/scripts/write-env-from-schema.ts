@@ -24,11 +24,12 @@ function parseBag(json: string | undefined): Record<string, unknown> {
 }
 
 async function main(): Promise<void> {
-  const appDir = resolve(process.argv[2] ?? "")
-  if (!appDir) {
+  //checked before resolve(), which turns a missing argument into the cwd
+  if (!process.argv[2]) {
     console.error("usage: write-env-from-schema.ts <app-dir>")
     process.exit(1)
   }
+  const appDir = resolve(process.argv[2])
 
   const bag: Record<string, unknown> = parseBag(process.env.GH_VARS)
 

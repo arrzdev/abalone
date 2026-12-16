@@ -23,7 +23,7 @@
   "scripts": {
     "prepare": "husky",
     "dev": "turbo run dev --ui=tui",
-    "dev:clean": "rm -rf node_modules && pnpm install && turbo run dev --ui=tui",
+    "dev:clean": "node -e \"require('node:fs').rmSync('node_modules', { recursive: true, force: true })\" && pnpm install && pnpm run dev",
     "start": "turbo run start --ui=tui",
     "logs": "tsx packages/dev/src/log-sink.ts",
     "social:images": "tsx apps/game/scripts/social/capture.ts",
@@ -35,7 +35,7 @@
     "tail": "turbo run tail --ui=tui",
     "migrate:local": "turbo run migrate:local",
     "test": "turbo run test",
-    "test:e2e": "bash scripts/e2e-lock.sh playwright test",
+    "test:e2e": "node .github/scripts/run-bash.mjs scripts/e2e-lock.sh playwright test",
     "check:wrangler-envs": "node --test .github/scripts/checks/wrangler-envs.test.mjs && node .github/scripts/checks/wrangler-envs.mjs"
   },
   "devDependencies": {

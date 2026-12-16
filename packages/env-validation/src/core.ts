@@ -1,4 +1,4 @@
-import { z } from "zod"
+import type { z } from "zod"
 
 export type EnvValidationItem = {
   name: string
@@ -8,82 +8,71 @@ export type EnvValidationItem = {
   error?: string
 }
 
-function isFieldOptional(
-  schema: z.ZodObject<z.ZodRawShape>,
-  key: string,
-): boolean {
-  const field = schema.shape[key]
-  if (!field) return true
-  if (
-    typeof (field as unknown as { isOptional?: () => boolean })
-      .isOptional === "function"
-  ) {
-    return (field as unknown as { isOptional: () => boolean }).isOptional()
-  }
-  return field instanceof z.ZodOptional || field instanceof z.ZodDefault
+// Optional means the field accepts no value at all: `.optional()`, a
+// `.default()`, or a type that takes undefined. This is exactly what Zod's own
+// `isOptional()` checks, through the one method every Zod type has.
+function isOptionalField(field: z.ZodType): boolean {
+  return field.safeParse(undefined).success
 }
 
+// An empty string counts as absent: `KEY=` in a .env is how a value is left
+// unset.
+function isPresent(raw: Record<string, unknown>, key: string): boolean {
+  return (
+    Object.hasOwn(raw, key) && raw[key] !== undefined && raw[key] !== ""
+  )
+}
+
+// Zod's messages per top-level key, joined.
+function errorsByKey(
+  schema: z.ZodObject<z.ZodRawShape>,
+  raw: Record<string, unknown>,
+): Map<string, string> {
+  const messages = new Map<string, string[]>()
+  const parsed = schema.safeParse(raw)
+  if (parsed.success) return new Map()
+  for (const issue of parsed.error.issues) {
+    const key = String(issue.path[0])
+    messages.set(key, [...(messages.get(key) ?? []), issue.message])
+  }
+  return new Map(
+    [...messages].map(([key, list]) => [key, list.join("; ")]),
+  )
+}
+
+// One report per key the schema declares, in declaration order. A required key
+// blocks when it is missing or fails its schema. An optional key never blocks:
+// absent is fine, and present but invalid is reported (❌ in the table) without
+// failing the check.
 export function validateEnv<T extends z.ZodObject<z.ZodRawShape>>(
   schema: T,
   raw: Record<string, unknown>,
 ): EnvValidationItem[] {
-  const items: EnvValidationItem[] = []
-  const parsed = schema.safeParse(raw)
+  const errors = errorsByKey(schema, raw)
 
-  const zodErrors: Record<string, string[]> = {}
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      const pathKey = String(issue.path[0])
-      zodErrors[pathKey] = zodErrors[pathKey] || []
-      zodErrors[pathKey].push(issue.message)
+  return Object.entries(schema.shape).map(([name, field]) => {
+    const required = !isOptionalField(field as z.ZodType)
+    if (!isPresent(raw, name)) {
+      return required
+        ? {
+            name,
+            required,
+            valid: false,
+            valuePassed: false,
+            error: "Missing required variable",
+          }
+        : { name, required, valid: true, valuePassed: false }
     }
-  }
-
-  for (const key of Object.keys(schema.shape)) {
-    const required = !isFieldOptional(schema, key)
-    const present = key in raw && raw[key] !== undefined && raw[key] !== ""
-    const errors = zodErrors[key] || []
-
-    if (required && !present) {
-      items.push({
-        name: key,
-        required: true,
-        valid: false,
-        valuePassed: false,
-        error: "Missing required variable",
-      })
-      continue
+    const error = errors.get(name)
+    if (error) {
+      return { name, required, valid: !required, valuePassed: true, error }
     }
-
-    if (!required && !present) {
-      items.push({
-        name: key,
-        required: false,
-        valid: true,
-        valuePassed: false,
-      })
-      continue
-    }
-
-    if (errors.length > 0) {
-      items.push({
-        name: key,
-        required,
-        valid: !required,
-        valuePassed: true,
-        error: errors.join("; "),
-      })
-      continue
-    }
-
-    items.push({ name: key, required, valid: true, valuePassed: true })
-  }
-
-  return items
+    return { name, required, valid: true, valuePassed: true }
+  })
 }
 
 export function isEnvValid(items: EnvValidationItem[]): boolean {
-  return items.every((i) => !i.required || i.valid)
+  return items.every((item) => !item.required || item.valid)
 }
 
 /** CLI table: ✅ value present and passes schema, otherwise ❌ */

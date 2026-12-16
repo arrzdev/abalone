@@ -48,7 +48,7 @@ export default defineConfig({
     }),
   ],
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "env/**/*.test.ts"],
     setupFiles: ["./src/test-support/apply-migrations.ts"],
     //istanbul because the Workers runtime has no V8 inspector for v8 coverage
     coverage: {

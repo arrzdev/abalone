@@ -26,6 +26,10 @@ export default defineConfig({
     //backend client reads window.location to resolve its host, and the realtime
     //client wants a WebSocket global to exist. hook tests will want it too.
     environment: "happy-dom",
+    //node 25+ has a localStorage global of its own (undefined without
+    //--localstorage-file) that shadows happy-dom's; turn it off so the tests
+    //get happy-dom's, on every node from 22 (.nvmrc) up
+    execArgv: ["--no-experimental-webstorage"],
     //the env registry hydrates from import.meta.env at module scope, so the
     //declared keys have to be there or importing anything under src/data throws
     //before a single test runs. a literal, not a .env file — a suite that only

@@ -16,6 +16,8 @@
       "!!**/.vscode",
       "!!**/.idea",
       "!!**/coverage",
+      "!!**/test-results",
+      "!!**/playwright-report",
       "!!**/.nyc_output",
       "!!**/*.tsbuildinfo",
       "!!**/database/migrations",

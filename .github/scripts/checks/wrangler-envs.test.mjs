@@ -5,7 +5,14 @@
 // Run: node --test .github/scripts/checks/wrangler-envs.test.mjs
 
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import {
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
@@ -224,4 +231,19 @@ test("a config without [env.production] fails", () => {
   assert.deepEqual(errors, [
     "apps/backend [env.production]: missing; the top level is dev, so production must be a named env",
   ])
+})
+
+// Run as a script from a checkout reached through a link, the check used to
+// skip itself and pass without a word.
+test("runs the check when started through a linked path", () => {
+  const link = join(dir, "checkout")
+  // a junction needs no admin rights on Windows; elsewhere it is a symlink
+  symlinkSync(root, link, "junction")
+  const run = spawnSync(
+    process.execPath,
+    [join(link, ".github/scripts/checks/wrangler-envs.mjs")],
+    { encoding: "utf8" },
+  )
+  assert.equal(run.status, 0, run.stderr)
+  assert.match(run.stdout, /^ok apps\//m)
 })
