@@ -68,6 +68,12 @@ runs:
       shell: bash
       run: pnpm check:wrangler-envs
 
+    # run-bash.mjs runs the bash scripts (gate, e2e lock) on Windows too
+    - name: Script tests
+      if: inputs.mode != 'docs'
+      shell: bash
+      run: node --test .github/scripts/run-bash.test.mjs
+
     - name: Migration safety (block unacknowledged destructive DDL)
       if: inputs.mode != 'docs'
       shell: bash
