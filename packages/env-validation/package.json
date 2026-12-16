@@ -10,6 +10,7 @@
     "./cli-runner": "./src/cli-runner.ts",
     "./core": "./src/core.ts",
     "./registry-factory": "./src/registry-factory.ts",
+    "./report": "./src/report.ts",
     "./parser": "./src/parser.ts"
   },
   "scripts": {
