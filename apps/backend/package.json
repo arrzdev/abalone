@@ -29,24 +29,24 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@hono/zod-validator": "0.9.1",
+    "@hono/zod-validator": "0.9.3",
     "@repo/abalone-engine": "workspace:*",
     "@repo/dev": "workspace:*",
     "@repo/env-validation": "workspace:*",
     "@repo/shared": "workspace:*",
-    "better-auth": "1.7.25",
+    "better-auth": "1.7.32",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.18",
+    "hono": "5.0.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.8.2",
+    "@cloudflare/vitest-plugin": "1.13.2",
     "@cloudflare/workers-types": "5.20261114.1",
-    "@types/node": "24.19.2",
-    "@vitest/coverage-istanbul": "5.1.0",
+    "@types/node": "24.19.5",
+    "@vitest/coverage-istanbul": "5.1.2",
     "drizzle-kit": "0.31.11",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "vitest": "5.1.0",
-    "wrangler": "4.162.0"
+    "wrangler": "4.177.0"
   }
 }
